@@ -1,3 +1,7 @@
+import { MapWorkspace } from "~/components/map/map-workspace";
+import { PolandMap } from "~/features/poland/components/poland-map";
+import { PolandSidebar } from "~/features/poland/components/poland-sidebar";
+
 export function meta() {
   return [
     { title: "Map Portal" },
@@ -11,8 +15,8 @@ export function meta() {
 
 export default function Home() {
   return (
-    <main className="grid min-h-svh place-items-center">
-      <h1 className="text-2xl font-semibold">Map Portal</h1>
-    </main>
+    <MapWorkspace sidebar={<PolandSidebar />}>
+      <PolandMap />
+    </MapWorkspace>
   );
 }
