@@ -1,12 +1,22 @@
-import { Welcome } from "~/welcome/welcome";
+import { MapWorkspace } from "~/components/map/map-workspace";
+import { PolandMap } from "~/features/poland/components/poland-map";
+import { PolandSidebar } from "~/features/poland/components/poland-sidebar";
 
 export function meta() {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "Map Portal" },
+    {
+      name: "description",
+      content:
+        "Explore spatial data from multiple sources on an interactive map.",
+    },
   ];
 }
 
 export default function Home() {
-  return <Welcome />;
+  return (
+    <MapWorkspace sidebar={<PolandSidebar />}>
+      <PolandMap />
+    </MapWorkspace>
+  );
 }
