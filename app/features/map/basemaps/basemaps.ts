@@ -31,6 +31,10 @@ export type BasemapId = (typeof BASEMAPS)[number]["id"];
 
 export const DEFAULT_BASEMAP_ID = "osm-standard" satisfies BasemapId;
 
+export function isBasemapId(value: string): value is BasemapId {
+  return BASEMAPS.some((basemap) => basemap.id === value);
+}
+
 export function getBasemapDefinition(id: BasemapId): BasemapDefinition {
   const definition = BASEMAPS.find((basemap) => basemap.id === id);
 

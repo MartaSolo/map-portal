@@ -1,5 +1,6 @@
 import { LayersIcon, MapIcon } from "lucide-react";
 
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import {
   SidebarContent,
   SidebarGroup,
@@ -10,8 +11,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
+import {
+  BASEMAPS,
+  type BasemapId,
+  isBasemapId,
+} from "~/features/map/basemaps/basemaps";
 
-export function PolandSidebar() {
+type PolandSidebarProps = {
+  activeBasemapId: BasemapId;
+  onBasemapChange: (basemapId: BasemapId) => void;
+};
+
+export function PolandSidebar({
+  activeBasemapId,
+  onBasemapChange,
+}: PolandSidebarProps) {
   return (
     <>
       <SidebarHeader className="border-b border-sidebar-border">
@@ -43,9 +57,26 @@ export function PolandSidebar() {
               </SidebarMenuItem>
             </SidebarMenu>
 
-            <p className="px-2 pt-3 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-              Basemap controls will appear here.
-            </p>
+            <RadioGroup
+              value={activeBasemapId}
+              onValueChange={(value: string) => {
+                if (isBasemapId(value)) {
+                  onBasemapChange(value);
+                }
+              }}
+              aria-label="Basemap"
+              className="px-2 pt-3 group-data-[collapsible=icon]:hidden"
+            >
+              {BASEMAPS.map((basemap) => (
+                <label
+                  key={basemap.id}
+                  className="flex cursor-pointer items-center gap-2 text-xs"
+                >
+                  <RadioGroupItem value={basemap.id} />
+                  <span>{basemap.label}</span>
+                </label>
+              ))}
+            </RadioGroup>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

@@ -1,6 +1,4 @@
-import { MapWorkspace } from "~/components/map/map-workspace";
-import { PolandMap } from "~/features/poland/components/poland-map";
-import { PolandSidebar } from "~/features/poland/components/poland-sidebar";
+import { PolandMapView } from "~/features/poland/components/poland-map-view";
 
 export function meta() {
   return [
@@ -14,9 +12,5 @@ export function meta() {
 }
 
 export default function Home() {
-  return (
-    <MapWorkspace sidebar={<PolandSidebar />}>
-      <PolandMap />
-    </MapWorkspace>
-  );
+  return <PolandMapView />;
 }
