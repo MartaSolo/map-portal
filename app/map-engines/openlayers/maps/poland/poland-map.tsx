@@ -3,14 +3,14 @@ import OlMap from "ol/Map.js";
 import View from "ol/View.js";
 import { defaults as defaultControls } from "ol/control/defaults.js";
 import BaseLayer from "ol/layer/Base.js";
-import { transformExtent } from "ol/proj.js";
 import "ol/ol.css";
+import { transformExtent } from "ol/proj.js";
 
 import {
   type BasemapId,
   getBasemapDefinition,
-} from "~/features/map/basemaps/basemaps";
-import { createBasemapLayer } from "~/features/map/basemaps/create-basemap-layer";
+} from "~/map-engines/openlayers/basemaps/basemaps";
+import { createBasemapLayer } from "~/map-engines/openlayers/basemaps/create-basemap-layer";
 
 const POLAND_EXTENT = transformExtent(
   [14.12, 49, 24.15, 54.84],
@@ -35,7 +35,6 @@ export function PolandMap({ basemapId }: PolandMapProps) {
     }
 
     const view = new View();
-
     const map = new OlMap({
       target: mapElementRef.current,
       view,
@@ -51,7 +50,6 @@ export function PolandMap({ basemapId }: PolandMapProps) {
       padding: [48, 48, 48, 48],
     });
 
-    // clean up
     return () => {
       map.setTarget(undefined);
       mapRef.current = null;

@@ -1,5 +1,10 @@
 # Welcome to React Router!
 
+## Project documentation
+
+- [Product scope and roadmap](docs/map-portal-project.md)
+- [Application architecture](docs/architecture.md)
+
 A modern, production-ready template for building full-stack React applications using React Router.
 
 [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
