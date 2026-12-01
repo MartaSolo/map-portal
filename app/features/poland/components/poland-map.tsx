@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
-import Map from "ol/Map.js";
+import OlMap from "ol/Map.js";
 import View from "ol/View.js";
 import { defaults as defaultControls } from "ol/control/defaults.js";
+import BaseLayer from "ol/layer/Base.js";
 import { transformExtent } from "ol/proj.js";
 import "ol/ol.css";
 
 import {
-  DEFAULT_BASEMAP_ID,
+  type BasemapId,
   getBasemapDefinition,
 } from "~/features/map/basemaps/basemaps";
 import { createBasemapLayer } from "~/features/map/basemaps/create-basemap-layer";
@@ -17,36 +18,68 @@ const POLAND_EXTENT = transformExtent(
   "EPSG:3857",
 );
 
-export function PolandMap() {
-  const mapElementRef = useRef<HTMLDivElement>(null);
+type PolandMapProps = {
+  basemapId: BasemapId;
+};
 
+export function PolandMap({ basemapId }: PolandMapProps) {
+  // OpenLayers manages these mutable objects outside React's render cycle.
+  const mapElementRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<OlMap>(null);
+  const basemapLayerRef = useRef<BaseLayer>(null);
+
+  // Create the OpenLayers map once and preserve its view between renders.
   useEffect(() => {
     if (!mapElementRef.current) {
       return;
     }
 
     const view = new View();
-    const basemapDefinition = getBasemapDefinition(DEFAULT_BASEMAP_ID);
-    const basemapLayer = createBasemapLayer(basemapDefinition);
 
-    const map = new Map({
+    const map = new OlMap({
       target: mapElementRef.current,
       view,
-      layers: basemapLayer ? [basemapLayer] : [],
       controls: defaultControls({
         attributionOptions: {
           collapsible: false,
         },
       }),
     });
+    mapRef.current = map;
 
     view.fit(POLAND_EXTENT, {
       padding: [48, 48, 48, 48],
     });
 
     // clean up
-    return () => map.setTarget(undefined);
+    return () => {
+      map.setTarget(undefined);
+      mapRef.current = null;
+      basemapLayerRef.current = null;
+    };
   }, []);
+
+  // Replace only the basemap layer when the selected basemap changes.
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    if (basemapLayerRef.current) {
+      map.removeLayer(basemapLayerRef.current);
+    }
+
+    const definition = getBasemapDefinition(basemapId);
+    const nextLayer = createBasemapLayer(definition);
+
+    if (nextLayer) {
+      map.getLayers().insertAt(0, nextLayer);
+    }
+
+    basemapLayerRef.current = nextLayer;
+  }, [basemapId]);
 
   return (
     <div
