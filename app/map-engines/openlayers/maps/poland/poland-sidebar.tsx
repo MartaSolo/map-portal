@@ -1,4 +1,4 @@
-import { BasemapSelector } from "~/components/map/basemap-selector";
+import { SingleLayerSelector } from "~/components/map/layer-selector/single-layer-selector";
 import { MapSidebarShell } from "~/components/map/map-sidebar-shell";
 import {
   BASEMAPS,
@@ -20,7 +20,11 @@ export function PolandSidebar({
       engineHref="/openlayers"
       mapName="Poland"
     >
-      <BasemapSelector
+      <SingleLayerSelector
+        groupLabel="Map settings"
+        label="Basemaps"
+        tooltip="Basemaps"
+        ariaLabel="Basemap"
         options={BASEMAPS}
         value={activeBasemapId}
         onValueChange={onBasemapChange}

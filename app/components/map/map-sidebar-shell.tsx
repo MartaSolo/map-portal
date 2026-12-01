@@ -1,4 +1,4 @@
-import { LibraryIcon, MapIcon } from "lucide-react";
+import { HouseIcon, LibraryIcon, MapIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -28,18 +28,9 @@ export function MapSidebarShell({
       <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              tooltip="Map Portal"
-              render={<Link to="/" />}
-            >
-              <MapIcon />
-              <span className="grid flex-1 text-left leading-tight">
-                <span className="font-semibold">Map Portal</span>
-                <span className="text-[0.625rem] text-muted-foreground">
-                  {mapName}
-                </span>
-              </span>
+            <SidebarMenuButton tooltip="Home" render={<Link to="/" />}>
+              <HouseIcon />
+              <span>Home</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
@@ -49,6 +40,16 @@ export function MapSidebarShell({
             >
               <LibraryIcon />
               <span>{engineName}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive
+              tooltip={mapName}
+              render={<div aria-current="page" />}
+            >
+              <MapIcon />
+              <span>{mapName}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
