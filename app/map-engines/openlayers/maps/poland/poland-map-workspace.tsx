@@ -4,12 +4,12 @@ import { MapWorkspace } from "~/components/map/map-workspace";
 import {
   DEFAULT_BASEMAP_ID,
   type BasemapId,
-} from "~/features/map/basemaps/basemaps";
+} from "~/map-engines/openlayers/basemaps/basemaps";
 
 import { PolandMap } from "./poland-map";
 import { PolandSidebar } from "./poland-sidebar";
 
-export function PolandMapView() {
+export function PolandMapWorkspace() {
   const [activeBasemapId, setActiveBasemapId] =
     useState<BasemapId>(DEFAULT_BASEMAP_ID);
 
