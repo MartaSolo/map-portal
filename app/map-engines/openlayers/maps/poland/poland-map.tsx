@@ -11,8 +11,12 @@ import "~/map-engines/openlayers/projections/epsg-2180";
 import {
   type BasemapId,
   getBasemapDefinition,
-} from "~/map-engines/openlayers/basemaps/basemaps";
-import { createBasemapLayer } from "~/map-engines/openlayers/basemaps/create-basemap-layer";
+} from "~/map-engines/openlayers/layers/basemap-catalog";
+import { createLayer } from "~/map-engines/openlayers/layers/create-layer";
+import {
+  type ThematicLayerId,
+  getThematicLayerDefinition,
+} from "~/map-engines/openlayers/layers/thematic-layer-catalog";
 
 // Based on the WGS84BoundingBox advertised by the GUGiK
 // standard-resolution orthophotomap WMTS GetCapabilities.
@@ -26,19 +30,19 @@ const INITIAL_POLAND_EXTENT = transformExtent(
 
 type PolandMapProps = {
   basemapId: BasemapId;
+  thematicLayerIds: readonly ThematicLayerId[];
 };
 
-export function PolandMap({ basemapId }: PolandMapProps) {
+export function PolandMap({ basemapId, thematicLayerIds }: PolandMapProps) {
   // OpenLayers manages these mutable objects outside React's render cycle.
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<OlMap>(null);
   const basemapLayerRef = useRef<BaseLayer>(null);
+  const thematicLayersRef = useRef(new Map<ThematicLayerId, BaseLayer>());
 
   // Create the OpenLayers map once and preserve its view between renders.
   useEffect(() => {
-    if (!mapElementRef.current) {
-      return;
-    }
+    if (!mapElementRef.current) return;
 
     const view = new View({
       projection: "EPSG:2180",
@@ -53,6 +57,9 @@ export function PolandMap({ basemapId }: PolandMapProps) {
         },
       }),
     });
+
+    const thematicLayers = thematicLayersRef.current;
+
     mapRef.current = map;
 
     view.fit(INITIAL_POLAND_EXTENT, {
@@ -63,6 +70,7 @@ export function PolandMap({ basemapId }: PolandMapProps) {
       map.setTarget(undefined);
       mapRef.current = null;
       basemapLayerRef.current = null;
+      thematicLayers.clear();
     };
   }, []);
 
@@ -70,16 +78,15 @@ export function PolandMap({ basemapId }: PolandMapProps) {
   useEffect(() => {
     const map = mapRef.current;
 
-    if (!map) {
-      return;
-    }
+    if (!map) return;
 
     if (basemapLayerRef.current) {
       map.removeLayer(basemapLayerRef.current);
     }
 
     const definition = getBasemapDefinition(basemapId);
-    const nextLayer = createBasemapLayer(definition);
+    const nextLayer =
+      definition.kind === "none" ? null : createLayer(definition, "EPSG:2180");
 
     if (nextLayer) {
       map.getLayers().insertAt(0, nextLayer);
@@ -87,6 +94,34 @@ export function PolandMap({ basemapId }: PolandMapProps) {
 
     basemapLayerRef.current = nextLayer;
   }, [basemapId]);
+
+  // Keep the OpenLayers thematic layers in sync with the checkbox selection.
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map) return;
+
+    // Remove layers that are mounted in OpenLayers but no longer selected in the UI.
+    for (const [layerId, layer] of thematicLayersRef.current) {
+      if (!thematicLayerIds.includes(layerId)) {
+        map.removeLayer(layer);
+        thematicLayersRef.current.delete(layerId);
+      }
+    }
+
+    // Create and mount layers that are selected in the UI but not yet on the map.
+    for (const layerId of thematicLayerIds) {
+      if (thematicLayersRef.current.has(layerId)) {
+        continue;
+      }
+
+      const definition = getThematicLayerDefinition(layerId);
+      const layer = createLayer(definition, "EPSG:2180");
+
+      map.addLayer(layer);
+      thematicLayersRef.current.set(layerId, layer);
+    }
+  }, [thematicLayerIds]);
 
   return (
     <div

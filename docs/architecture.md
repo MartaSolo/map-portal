@@ -79,8 +79,8 @@ app/
 │   └── catalog/                     engine and map catalogs
 ├── map-engines/
 │   └── openlayers/
-│       ├── basemaps/                OpenLayers basemap catalog and factory
-│       │   └── definitions/         provider-specific basemap definitions
+│       ├── layers/                  OpenLayers definitions, catalogs, and factory
+│       │   └── definitions/         provider-specific layer definitions
 │       ├── maps/
 │       │   └── poland/              Poland map implementation
 │       └── projections/             additional OpenLayers CRS definitions
@@ -127,15 +127,23 @@ Mapbox is not included at this stage.
 
 ### `map-engines/openlayers`
 
-Everything that imports from `ol` belongs under this directory. The current
-basemap files have distinct responsibilities:
+Everything that imports from `ol` belongs under this directory. Files under
+`layers/` have distinct responsibilities:
 
-- `types.ts` defines OpenLayers basemap configuration types;
+- `types.ts` defines source-specific OpenLayers layer configuration types;
 - `definitions/` contains typed, provider-specific configuration with comments
   linking to the source documentation or capabilities;
-- `basemaps.ts` assembles the available definitions and declares the default
-  selection;
-- `create-basemap-layer.ts` translates configuration into an OpenLayers layer.
+- `basemap-catalog.ts` selects definitions offered as mutually exclusive
+  basemaps and declares the default selection;
+- `thematic-layer-catalog.ts` selects definitions offered as independently
+  enabled thematic layers;
+- `create-layer.ts` translates every supported source `kind` into an OpenLayers
+  layer and contains shared helpers such as attribution formatting.
+
+Basemap and thematic layer are UI roles, not source technologies. A WMTS, WMS,
+or vector definition is created once and can be placed in either catalog. The
+catalog controls how it is selected; the shared factory controls how OpenLayers
+constructs it.
 
 OpenStreetMap is configured as an OSM tile source. The GUGiK standard-resolution
 orthophotomap is configured as WMTS with its verified `EPSG:2180` matrix set,
@@ -154,34 +162,43 @@ The Poland map directory contains:
 - `PolandSidebar`, which configures shared sidebar components for this map;
 - `PolandMap`, which owns the OpenLayers instance and renders it into the DOM.
 
+The first thematic layer uses the GUGiK PRG OGC API Features collection for
+voivodeship boundaries. The API returns GeoJSON in CRS84, which OpenLayers reads
+as `EPSG:4326` and transforms to the Poland map's `EPSG:2180` view projection.
+
 ## Poland map state and lifecycle
 
-The selected basemap ID lives in `PolandMapWorkspace` because both the sidebar and the map need it:
+The selected basemap ID and active thematic-layer IDs live in
+`PolandMapWorkspace` because both the sidebar and the map need them:
 
 ```text
 PolandMapWorkspace
 ├── PolandSidebar
-│   └── SingleLayerSelector
+│   ├── SingleLayerSelector
+│   └── MultiLayerSelector
 └── PolandMap
 ```
 
 The value flows down through props, and selection changes flow up through the
 callback. A global state library is not needed for this local state.
 
-`PolandMap` uses three refs because OpenLayers owns mutable objects outside the
+`PolandMap` uses refs because OpenLayers owns mutable objects outside the
 React render cycle:
 
 ```text
 mapElementRef       DOM element used as the OpenLayers target
 mapRef              OpenLayers Map instance
 basemapLayerRef     currently mounted basemap layer
+thematicLayersRef   currently mounted thematic layers, keyed by ID
 ```
 
-It also uses two effects with separate responsibilities:
+It also uses three effects with separate responsibilities:
 
 1. The lifecycle effect creates the map once, fits the initial Poland extent, and detaches the target during cleanup.
 2. The basemap effect reacts to `basemapId` and replaces only the basemap layer,
    preserving the current view and zoom.
+3. The thematic-layer effect synchronizes the selected checkbox IDs with the
+   OpenLayers vector layers without rebuilding the map or basemap.
 
 Keep these responsibilities separate when adding more OpenLayers functionality.
 
@@ -200,16 +217,17 @@ view state stable when the basemap changes.
 
 ## Adding functionality
 
-### Add an OpenLayers basemap
+### Add an OpenLayers layer
 
 1. Verify the provider's usage policy, attribution, CORS support, supported CRS,
    zoom range, and service capabilities.
 2. Add or extend the appropriate discriminated configuration type in
-   `map-engines/openlayers/basemaps/types.ts`.
-3. Add a typed configuration under `basemaps/definitions/`, including a comment
+   `map-engines/openlayers/layers/types.ts`.
+3. Add a typed configuration under `layers/definitions/`, including a comment
    linking to the source used to verify it.
-4. Add the definition to the catalog in `basemaps.ts`.
-5. Handle a new source `kind`, if needed, in `create-basemap-layer.ts`.
+4. Add the definition to `basemap-catalog.ts`, `thematic-layer-catalog.ts`, or
+   both, according to its role on the map.
+5. Handle a new source `kind`, if needed, in `create-layer.ts`.
 6. Keep service-specific tile grids in the definition rather than applying them
    to the map view.
 7. Confirm that selection preserves the view and that attribution is displayed.
@@ -258,7 +276,7 @@ Use the `~/` alias for imports rooted at `app/`.
   designed yet.
 - The Poland map view uses `EPSG:2180`; future maps choose their projection
   independently according to their data and purpose.
-- Basemap configuration is static TypeScript data, not server data or global
+- Layer configuration is static TypeScript data, not server data or global
   application state.
 - There is no backend, proxy, authentication, or spatial database at this stage.
 - There is no cross-engine abstraction for layers or sources.

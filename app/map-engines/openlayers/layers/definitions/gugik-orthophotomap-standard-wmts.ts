@@ -1,4 +1,4 @@
-import type { WmtsBasemapDefinition } from "../types";
+import type { WmtsLayerDefinition } from "../types";
 
 // Source: GUGiK standard-resolution orthophotomap WMTS GetCapabilities.
 // https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities
@@ -69,4 +69,4 @@ export const gugikOrthophotomapStandardWmts = {
     url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution/legenda.png",
     alt: "Legend for the GUGiK standard-resolution orthophotomap",
   },
-} as const satisfies WmtsBasemapDefinition;
+} as const satisfies WmtsLayerDefinition;

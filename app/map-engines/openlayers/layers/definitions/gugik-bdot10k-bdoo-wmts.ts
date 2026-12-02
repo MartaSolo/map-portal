@@ -1,4 +1,4 @@
-import type { WmtsBasemapDefinition } from "../types";
+import type { WmtsLayerDefinition } from "../types";
 
 // Source: GUGiK BDOT10k and BDOO WMTS GetCapabilities.
 // https://mapy.geoportal.gov.pl/wss/service/WMTS/guest/wmts/BDOT10k-BDOO?SERVICE=WMTS&REQUEST=GetCapabilities
@@ -60,4 +60,4 @@ export const gugikBdot10kBdooWmts = {
     url: "https://mapy.geoportal.gov.pl/wss/service/WMTS/guest/wmts/BDOT10k-BDOO/legenda.png",
     alt: "Legend for the GUGiK BDOT10k and BDOO topographic map",
   },
-} as const satisfies WmtsBasemapDefinition;
+} as const satisfies WmtsLayerDefinition;
