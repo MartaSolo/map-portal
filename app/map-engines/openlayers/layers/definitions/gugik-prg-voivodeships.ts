@@ -8,7 +8,10 @@ export const gugikPrgVoivodeships = {
   id: "gugik-prg-voivodeships",
   kind: "ogc-api-features",
   label: "Voivodeships",
-  url: "https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures/collections/GranicaWojewodztwa/items?f=json&limit=100",
+  serviceUrl: "https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures",
+  collectionId: "GranicaWojewodztwa",
+  pageSize: 100,
+  loadingMode: "all",
   dataProjection: "EPSG:4326",
   attribution: {
     label: "Główny Urząd Geodezji i Kartografii",

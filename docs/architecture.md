@@ -81,7 +81,8 @@ app/
 ├── map-engines/
 │   └── openlayers/
 │       ├── layers/                  OpenLayers definitions, catalogs, and factory
-│       │   └── definitions/         provider-specific layer definitions
+│       │   ├── definitions/         provider-specific layer definitions
+│       │   └── sources/             source-specific loaders and source factories
 │       ├── maps/
 │       │   └── poland/              Poland map implementation
 │       └── projections/             additional OpenLayers CRS definitions
@@ -175,6 +176,19 @@ The Poland map directory contains:
 The first thematic layer uses the GUGiK PRG OGC API Features collection for
 voivodeship boundaries. The API returns GeoJSON in CRS84, which OpenLayers reads
 as `EPSG:4326` and transforms to the Poland map's `EPSG:2180` view projection.
+
+OGC API Features definitions store the service URL and collection ID separately
+instead of embedding a complete `items` request. The source factory under
+`layers/sources/` supports two explicit loading modes. `all` performs one
+collection request and is used for the 16 voivodeships. `bbox` transforms view
+extents to the data projection and is reserved for larger collections such as
+counties and municipalities. The loader follows `offset` pagination on the
+verified production host and parses features into the current view projection.
+Feature IDs let `VectorSource` reject duplicates from overlapping extents.
+Multiple valid extent requests may finish concurrently. Failed extents are
+removed from the loaded-extent cache so OpenLayers can retry them. Requests are
+not aborted merely because a new extent starts: combining cancellation with
+retryable loaded extents previously created an abort-and-retry request loop.
 
 ## Poland map state and lifecycle
 
