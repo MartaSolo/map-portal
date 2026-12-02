@@ -54,12 +54,12 @@ export function MapLegend({ items }: MapLegendProps) {
               <section key={item.id} className="space-y-2">
                 <h3 className="text-xs font-medium">{item.title}</h3>
                 {item.content.kind === "image" ? (
-                  <div className="border border-sidebar-border bg-white p-2">
+                  <div className="max-h-96 overflow-auto border border-sidebar-border bg-white p-2">
                     <img
                       src={item.content.url}
                       alt={item.content.alt}
                       loading="lazy"
-                      className="h-auto max-w-full"
+                      className="h-auto max-w-none"
                     />
                   </div>
                 ) : (
