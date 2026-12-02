@@ -19,4 +19,22 @@ export type OsmBasemapDefinition = BaseBasemapDefinition & {
   attribution: BasemapAttribution;
 };
 
-export type BasemapDefinition = NoBasemapDefinition | OsmBasemapDefinition;
+export type WmtsBasemapDefinition = BaseBasemapDefinition & {
+  kind: "wmts";
+  url: string;
+  layer: string;
+  style: string;
+  format: string;
+  projection: string;
+  matrixSet: string;
+  requestEncoding: "KVP" | "REST";
+  origin: readonly [number, number];
+  tileSize: readonly [number, number];
+  matrixIds: readonly string[];
+  resolutions: readonly number[];
+  sizes: readonly (readonly [number, number])[];
+  attribution: BasemapAttribution;
+};
+
+export type BasemapDefinition =
+  NoBasemapDefinition | OsmBasemapDefinition | WmtsBasemapDefinition;
