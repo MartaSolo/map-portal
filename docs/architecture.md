@@ -146,6 +146,12 @@ or vector definition is created once and can be placed in either catalog. The
 catalog controls how it is selected; the shared factory controls how OpenLayers
 constructs it.
 
+Every real layer definition can optionally declare layer-level visibility as
+`visibility.minZoom` and `visibility.maxZoom`. `create-layer.ts` applies these
+limits to the OpenLayers layer regardless of its source kind. Source-specific
+zoom settings, such as the maximum available OSM tile zoom, remain separate
+source options and do not represent layer visibility.
+
 OpenStreetMap is configured as an OSM tile source. The GUGiK standard-resolution
 orthophotomap is configured as WMTS with its verified `EPSG:2180` matrix set,
 including matrix identifiers, resolutions, sizes, origin, tile size, format,
