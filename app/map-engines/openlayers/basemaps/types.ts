@@ -1,3 +1,5 @@
+import type { MapLegendContent } from "~/components/map/map-legend/types";
+
 export type BasemapAttribution = {
   label: string;
   url: string;
@@ -6,6 +8,7 @@ export type BasemapAttribution = {
 type BaseBasemapDefinition = {
   id: string;
   label: string;
+  legend?: MapLegendContent;
 };
 
 export type NoBasemapDefinition = BaseBasemapDefinition & {

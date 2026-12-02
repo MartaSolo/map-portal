@@ -69,6 +69,9 @@ app/
 │   │   │   ├── multi-layer-selector.tsx
 │   │   │   ├── single-layer-selector.tsx
 │   │   │   └── types.ts
+│   │   ├── map-legend/
+│   │   │   ├── map-legend.tsx
+│   │   │   └── types.ts
 │   │   ├── map-sidebar-shell.tsx
 │   │   └── map-workspace.tsx
 │   └── ui/                          shadcn/ui primitives
@@ -96,6 +99,10 @@ These components are engine-independent:
 
 - `MapWorkspace` builds the collapsible sidebar and map content layout.
 - `MapSidebarShell` supplies shared portal and engine navigation.
+- `MapLegend` renders one expandable panel containing image or external-link
+  entries for all active layers without depending on a mapping engine. Basemap
+  and thematic-layer state is translated into shared `MapLegendItem` objects by
+  the configured map sidebar.
 - `CollapsibleLayerGroup` provides the shared expandable section shell.
 - `SingleLayerSelector<TLayerId>` renders a radio group for mutually exclusive
   layers, such as basemaps.

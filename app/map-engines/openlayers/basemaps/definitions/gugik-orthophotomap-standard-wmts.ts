@@ -64,4 +64,9 @@ export const gugikOrthophotomapStandardWmts = {
     label: "Główny Urząd Geodezji i Kartografii",
     url: "https://www.geoportal.gov.pl/",
   },
+  legend: {
+    kind: "image",
+    url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution/legenda.png",
+    alt: "Legend for the GUGiK standard-resolution orthophotomap",
+  },
 } as const satisfies WmtsBasemapDefinition;
