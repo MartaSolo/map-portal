@@ -13,4 +13,9 @@ export const openStreetMapBasemap = {
     label: "© OpenStreetMap contributors",
     url: "https://www.openstreetmap.org/copyright",
   },
+  legend: {
+    kind: "link",
+    url: "https://wiki.openstreetmap.org/wiki/OpenStreetMap_Carto/Key",
+    label: "Open OpenStreetMap map key",
+  },
 } as const satisfies OsmBasemapDefinition;

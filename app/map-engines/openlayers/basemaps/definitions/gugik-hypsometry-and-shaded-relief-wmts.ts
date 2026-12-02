@@ -55,4 +55,9 @@ export const gugikHypsometryAndShadedReliefWmts = {
     label: "Główny Urząd Geodezji i Kartografii",
     url: "https://www.geoportal.gov.pl/",
   },
+  legend: {
+    kind: "image",
+    url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WMTS/HypsometryAndShadedRelief/legenda.png",
+    alt: "Legend for GUGiK hypsometry and shaded relief",
+  },
 } as const satisfies WmtsBasemapDefinition;
