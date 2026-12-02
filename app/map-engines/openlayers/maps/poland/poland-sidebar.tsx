@@ -5,27 +5,27 @@ import type { MapLegendItem } from "~/components/map/map-legend/types";
 import { MapSidebarShell } from "~/components/map/map-sidebar-shell";
 import {
   BASEMAPS,
-  type BasemapId,
   getBasemapDefinition,
 } from "~/map-engines/openlayers/layers/basemap-catalog";
-import {
-  THEMATIC_LAYERS,
-  type ThematicLayerId,
-} from "~/map-engines/openlayers/layers/thematic-layer-catalog";
+import { THEMATIC_LAYERS } from "~/map-engines/openlayers/layers/thematic-layer-catalog";
 
-type PolandSidebarProps = {
-  activeBasemapId: BasemapId;
-  activeThematicLayerIds: readonly ThematicLayerId[];
-  onBasemapChange: (basemapId: BasemapId) => void;
-  onThematicLayersChange: (layerIds: ThematicLayerId[]) => void;
-};
+import { usePolandMapStore } from "./poland-map-store-provider";
 
-export function PolandSidebar({
-  activeBasemapId,
-  activeThematicLayerIds,
-  onBasemapChange,
-  onThematicLayersChange,
-}: PolandSidebarProps) {
+export function PolandSidebar() {
+  const activeBasemapId = usePolandMapStore((state) => state.activeBasemapId);
+
+  const activeThematicLayerIds = usePolandMapStore(
+    (state) => state.activeThematicLayerIds,
+  );
+
+  const setActiveBasemapId = usePolandMapStore(
+    (state) => state.setActiveBasemapId,
+  );
+
+  const setActiveThematicLayerIds = usePolandMapStore(
+    (state) => state.setActiveThematicLayerIds,
+  );
+
   const activeBasemap = getBasemapDefinition(activeBasemapId);
 
   const legendItems: MapLegendItem[] = activeBasemap.legend
@@ -52,7 +52,7 @@ export function PolandSidebar({
           ariaLabel="Basemap"
           options={BASEMAPS}
           value={activeBasemapId}
-          onValueChange={onBasemapChange}
+          onValueChange={setActiveBasemapId}
         />
         <MultiLayerSelector
           groupLabel="Thematic layers"
@@ -61,7 +61,7 @@ export function PolandSidebar({
           ariaLabel="Administrative boundaries"
           options={THEMATIC_LAYERS}
           values={activeThematicLayerIds}
-          onValuesChange={onThematicLayersChange}
+          onValuesChange={setActiveThematicLayerIds}
         />
         <MapLegend items={legendItems} />
       </div>
