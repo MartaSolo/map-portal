@@ -33,6 +33,7 @@ export function PolandMap() {
   const activeThematicLayerIds = usePolandMapStore(
     (state) => state.activeThematicLayerIds,
   );
+  const setCurrentZoom = usePolandMapStore((state) => state.setCurrentZoom);
 
   // OpenLayers manages these mutable objects outside React's render cycle.
   const mapElementRef = useRef<HTMLDivElement>(null);
@@ -66,13 +67,29 @@ export function PolandMap() {
       padding: [48, 48, 48, 48],
     });
 
+    let lastZoom = view.getZoom();
+
+    if (lastZoom !== undefined) {
+      setCurrentZoom(lastZoom);
+    }
+
+    const handleMoveEnd = () => {
+      const nextZoom = view.getZoom();
+      if (nextZoom === undefined || nextZoom === lastZoom) return;
+      lastZoom = nextZoom;
+      setCurrentZoom(nextZoom);
+    };
+
+    map.on("moveend", handleMoveEnd);
+
     return () => {
+      map.un("moveend", handleMoveEnd);
       map.setTarget(undefined);
       mapRef.current = null;
       basemapLayerRef.current = null;
       thematicLayers.clear();
     };
-  }, []);
+  }, [setCurrentZoom]);
 
   // Replace only the basemap layer when the selected basemap changes.
   useEffect(() => {

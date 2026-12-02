@@ -10,11 +10,13 @@ import type { ThematicLayerId } from "~/map-engines/openlayers/layers/thematic-l
 type PolandMapState = {
   activeBasemapId: BasemapId;
   activeThematicLayerIds: ThematicLayerId[];
+  currentZoom: number | null;
 };
 
 type PolandMapActions = {
   setActiveBasemapId: (basemapId: BasemapId) => void;
   setActiveThematicLayerIds: (layerIds: ThematicLayerId[]) => void;
+  setCurrentZoom: (zoom: number) => void;
 };
 
 export type PolandMapStore = PolandMapState & PolandMapActions;
@@ -25,10 +27,13 @@ export function createPolandMapStore() {
       (set) => ({
         activeBasemapId: DEFAULT_BASEMAP_ID,
         activeThematicLayerIds: [],
+        currentZoom: null,
         setActiveBasemapId: (activeBasemapId) =>
           set({ activeBasemapId }, false, "setActiveBasemapId"),
         setActiveThematicLayerIds: (activeThematicLayerIds) =>
           set({ activeThematicLayerIds }, false, "setActiveThematicLayerIds"),
+        setCurrentZoom: (currentZoom) =>
+          set({ currentZoom }, false, "setCurrentZoom"),
       }),
       {
         name: "Poland map",
