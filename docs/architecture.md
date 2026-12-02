@@ -19,6 +19,7 @@ features are described separately in [map-portal-project.md](./map-portal-projec
 - Tailwind CSS 4
 - shadcn/ui with the Mira preset, Mist base color, and no border radius
 - OpenLayers as the first map engine
+- proj4 for registering coordinate reference systems not built into OpenLayers
 
 ## Architectural principles
 
@@ -63,7 +64,11 @@ Do not introduce a universal `MapEngine`, `Layer`, or `Source` abstraction befor
 app/
 ├── components/
 │   ├── map/                         shared map-related interface
-│   │   ├── basemap-selector.tsx
+│   │   ├── layer-selector/
+│   │   │   ├── collapsible-layer-group.tsx
+│   │   │   ├── multi-layer-selector.tsx
+│   │   │   ├── single-layer-selector.tsx
+│   │   │   └── types.ts
 │   │   ├── map-sidebar-shell.tsx
 │   │   └── map-workspace.tsx
 │   └── ui/                          shadcn/ui primitives
@@ -71,9 +76,11 @@ app/
 │   └── catalog/                     engine and map catalogs
 ├── map-engines/
 │   └── openlayers/
-│       ├── basemaps/                OpenLayers basemap model and factory
-│       └── maps/
-│           └── poland/              Poland map implementation
+│       ├── basemaps/                OpenLayers basemap catalog and factory
+│       │   └── definitions/         provider-specific basemap definitions
+│       ├── maps/
+│       │   └── poland/              Poland map implementation
+│       └── projections/             additional OpenLayers CRS definitions
 ├── routes/                          thin React Router route modules
 │   ├── home.tsx
 │   └── openlayers/
@@ -89,11 +96,16 @@ These components are engine-independent:
 
 - `MapWorkspace` builds the collapsible sidebar and map content layout.
 - `MapSidebarShell` supplies shared portal and engine navigation.
-- `BasemapSelector<TBasemapId>` renders a typed list of basemap choices.
+- `CollapsibleLayerGroup` provides the shared expandable section shell.
+- `SingleLayerSelector<TLayerId>` renders a radio group for mutually exclusive
+  layers, such as basemaps.
+- `MultiLayerSelector<TLayerId>` renders checkboxes for independently enabled
+  thematic layers.
 
-`BasemapSelector` is generic because each engine can define its own string IDs.
-For OpenLayers, TypeScript currently infers `"none" | "osm-standard"`. A future
-MapLibre configuration could use different IDs without importing OpenLayers types into the shared component.
+The selectors are generic because each engine can define its own string IDs. The
+shared components do not import OpenLayers types. The single- and multi-select
+variants share presentation and collapse behavior without combining their
+different state contracts into one component.
 
 ### `features/catalog`
 
@@ -112,8 +124,21 @@ Everything that imports from `ol` belongs under this directory. The current
 basemap files have distinct responsibilities:
 
 - `types.ts` defines OpenLayers basemap configuration types;
-- `basemaps.ts` contains typed configuration data and the default selection;
+- `definitions/` contains typed, provider-specific configuration with comments
+  linking to the source documentation or capabilities;
+- `basemaps.ts` assembles the available definitions and declares the default
+  selection;
 - `create-basemap-layer.ts` translates configuration into an OpenLayers layer.
+
+OpenStreetMap is configured as an OSM tile source. The GUGiK standard-resolution
+orthophotomap is configured as WMTS with its verified `EPSG:2180` matrix set,
+including matrix identifiers, resolutions, sizes, origin, tile size, format,
+style, and attribution. These service-specific grid settings belong to the WMTS
+definition, not to the map view.
+
+Additional coordinate systems are registered under `projections/`. The Poland
+map registers `EPSG:2180` through proj4 before transforming extents or creating
+its OpenLayers view.
 
 The Poland map directory contains:
 
@@ -129,7 +154,7 @@ The selected basemap ID lives in `PolandMapWorkspace` because both the sidebar a
 ```text
 PolandMapWorkspace
 ├── PolandSidebar
-│   └── BasemapSelector
+│   └── SingleLayerSelector
 └── PolandMap
 ```
 
@@ -153,6 +178,19 @@ It also uses two effects with separate responsibilities:
 
 Keep these responsibilities separate when adding more OpenLayers functionality.
 
+### Poland map projection
+
+The Poland map view uses `EPSG:2180` because it is focused on Polish spatial data
+and GUGiK services. Its initial extent is based on the WGS84 bounding box
+advertised by the GUGiK orthophotomap capabilities and is transformed from
+`EPSG:4326` to `EPSG:2180` after that projection has been registered.
+
+The view does not adopt the resolutions of any selected basemap. Each tiled
+source owns its own tile grid: the GUGiK WMTS uses its advertised matrix
+resolutions, while OpenStreetMap tiles remain native to `EPSG:3857` and are
+reprojected by OpenLayers for display in the `EPSG:2180` view. This keeps zoom and
+view state stable when the basemap changes.
+
 ## Adding functionality
 
 ### Add an OpenLayers basemap
@@ -161,9 +199,13 @@ Keep these responsibilities separate when adding more OpenLayers functionality.
    zoom range, and service capabilities.
 2. Add or extend the appropriate discriminated configuration type in
    `map-engines/openlayers/basemaps/types.ts`.
-3. Add a typed configuration object to `basemaps.ts`.
-4. Handle its `kind` in `create-basemap-layer.ts`.
-5. Confirm that selection preserves the view and that attribution is displayed.
+3. Add a typed configuration under `basemaps/definitions/`, including a comment
+   linking to the source used to verify it.
+4. Add the definition to the catalog in `basemaps.ts`.
+5. Handle a new source `kind`, if needed, in `create-basemap-layer.ts`.
+6. Keep service-specific tile grids in the definition rather than applying them
+   to the map view.
+7. Confirm that selection preserves the view and that attribution is displayed.
 
 WMTS, WMS, XYZ, and vector tile settings should reflect their real OpenLayers
 requirements rather than being forced into an overly generic source model.
@@ -207,6 +249,8 @@ Use the `~/` alias for imports rooted at `app/`.
 - Mapbox is not currently presented in the portal.
 - The Poland module is the current product focus; a World module has not been
   designed yet.
+- The Poland map view uses `EPSG:2180`; future maps choose their projection
+  independently according to their data and purpose.
 - Basemap configuration is static TypeScript data, not server data or global
   application state.
 - There is no backend, proxy, authentication, or spatial database at this stage.
