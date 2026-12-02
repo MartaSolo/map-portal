@@ -45,7 +45,15 @@ export type WmtsLayerDefinition = BaseLayerDefinition & {
 
 export type OgcApiFeaturesLayerDefinition = BaseLayerDefinition & {
   kind: "ogc-api-features";
-  url: string;
+  serviceUrl: string;
+  collectionId: string;
+  pageSize: number;
+  /**
+   * `all` loads the collection once without a spatial filter.
+   * `bbox` loads features intersecting the current map extent and may issue
+   * additional requests as the user navigates to new areas.
+   */
+  loadingMode: "all" | "bbox";
   dataProjection: string;
   attribution: LayerAttribution;
   style: {

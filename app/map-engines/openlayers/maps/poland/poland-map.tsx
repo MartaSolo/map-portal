@@ -2,14 +2,17 @@ import { useEffect, useRef } from "react";
 import OlMap from "ol/Map.js";
 import View from "ol/View.js";
 import { defaults as defaultControls } from "ol/control/defaults.js";
-import BaseLayer from "ol/layer/Base.js";
 import "ol/ol.css";
 import { transformExtent } from "ol/proj.js";
 import type { Extent } from "ol/extent.js";
 import "~/map-engines/openlayers/projections/epsg-2180";
 
 import { getBasemapDefinition } from "~/map-engines/openlayers/layers/basemap-catalog";
-import { createLayer } from "~/map-engines/openlayers/layers/create-layer";
+import {
+  createLayer,
+  disposeLayerResources,
+  type LayerInstance,
+} from "~/map-engines/openlayers/layers/create-layer";
 import {
   type ThematicLayerId,
   getThematicLayerDefinition,
@@ -38,8 +41,8 @@ export function PolandMap() {
   // OpenLayers manages these mutable objects outside React's render cycle.
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<OlMap>(null);
-  const basemapLayerRef = useRef<BaseLayer>(null);
-  const thematicLayersRef = useRef(new Map<ThematicLayerId, BaseLayer>());
+  const basemapLayerRef = useRef<LayerInstance>(null);
+  const thematicLayersRef = useRef(new Map<ThematicLayerId, LayerInstance>());
 
   // Create the OpenLayers map once and preserve its view between renders.
   useEffect(() => {
@@ -87,6 +90,11 @@ export function PolandMap() {
       map.setTarget(undefined);
       mapRef.current = null;
       basemapLayerRef.current = null;
+
+      for (const layer of thematicLayers.values()) {
+        disposeLayerResources(layer);
+      }
+
       thematicLayers.clear();
     };
   }, [setCurrentZoom]);
@@ -99,11 +107,12 @@ export function PolandMap() {
 
     if (basemapLayerRef.current) {
       map.removeLayer(basemapLayerRef.current);
+      disposeLayerResources(basemapLayerRef.current);
     }
 
     const definition = getBasemapDefinition(activeBasemapId);
     const nextLayer =
-      definition.kind === "none" ? null : createLayer(definition, "EPSG:2180");
+      definition.kind === "none" ? null : createLayer(definition);
 
     if (nextLayer) {
       map.getLayers().insertAt(0, nextLayer);
@@ -122,6 +131,7 @@ export function PolandMap() {
     for (const [layerId, layer] of thematicLayersRef.current) {
       if (!activeThematicLayerIds.includes(layerId)) {
         map.removeLayer(layer);
+        disposeLayerResources(layer);
         thematicLayersRef.current.delete(layerId);
       }
     }
@@ -133,7 +143,7 @@ export function PolandMap() {
       }
 
       const definition = getThematicLayerDefinition(layerId);
-      const layer = createLayer(definition, "EPSG:2180");
+      const layer = createLayer(definition);
 
       map.addLayer(layer);
       thematicLayersRef.current.set(layerId, layer);
