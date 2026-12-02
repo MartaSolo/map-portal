@@ -9,6 +9,10 @@ type BaseLayerDefinition = {
   id: string;
   label: string;
   legend?: MapLegendContent;
+  visibility?: {
+    minZoom?: number;
+    maxZoom?: number;
+  };
 };
 
 export type NoBasemapDefinition = BaseLayerDefinition & {

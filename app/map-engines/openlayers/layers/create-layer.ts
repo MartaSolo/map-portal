@@ -17,9 +17,15 @@ export function createLayer(
   definition: LayerDefinition,
   featureProjection: string,
 ) {
+  const visibilityOptions = {
+    minZoom: definition.visibility?.minZoom,
+    maxZoom: definition.visibility?.maxZoom,
+  };
+
   switch (definition.kind) {
     case "osm":
       return new TileLayer({
+        ...visibilityOptions,
         source: new OSM({
           url: definition.url,
           maxZoom: definition.maxZoom,
@@ -31,6 +37,7 @@ export function createLayer(
       });
     case "wmts":
       return new TileLayer({
+        ...visibilityOptions,
         source: new WMTS({
           url: definition.url,
           layer: definition.layer,
@@ -55,6 +62,7 @@ export function createLayer(
       });
     case "ogc-api-features":
       return new VectorLayer({
+        ...visibilityOptions,
         source: new VectorSource({
           url: definition.url,
           format: new GeoJSON({
