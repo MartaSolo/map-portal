@@ -8,15 +8,14 @@ import { transformExtent } from "ol/proj.js";
 import type { Extent } from "ol/extent.js";
 import "~/map-engines/openlayers/projections/epsg-2180";
 
-import {
-  type BasemapId,
-  getBasemapDefinition,
-} from "~/map-engines/openlayers/layers/basemap-catalog";
+import { getBasemapDefinition } from "~/map-engines/openlayers/layers/basemap-catalog";
 import { createLayer } from "~/map-engines/openlayers/layers/create-layer";
 import {
   type ThematicLayerId,
   getThematicLayerDefinition,
 } from "~/map-engines/openlayers/layers/thematic-layer-catalog";
+
+import { usePolandMapStore } from "./poland-map-store-provider";
 
 // Based on the WGS84BoundingBox advertised by the GUGiK
 // standard-resolution orthophotomap WMTS GetCapabilities.
@@ -28,12 +27,13 @@ const INITIAL_POLAND_EXTENT = transformExtent(
   "EPSG:2180",
 );
 
-type PolandMapProps = {
-  basemapId: BasemapId;
-  thematicLayerIds: readonly ThematicLayerId[];
-};
+export function PolandMap() {
+  const activeBasemapId = usePolandMapStore((state) => state.activeBasemapId);
 
-export function PolandMap({ basemapId, thematicLayerIds }: PolandMapProps) {
+  const activeThematicLayerIds = usePolandMapStore(
+    (state) => state.activeThematicLayerIds,
+  );
+
   // OpenLayers manages these mutable objects outside React's render cycle.
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<OlMap>(null);
@@ -84,7 +84,7 @@ export function PolandMap({ basemapId, thematicLayerIds }: PolandMapProps) {
       map.removeLayer(basemapLayerRef.current);
     }
 
-    const definition = getBasemapDefinition(basemapId);
+    const definition = getBasemapDefinition(activeBasemapId);
     const nextLayer =
       definition.kind === "none" ? null : createLayer(definition, "EPSG:2180");
 
@@ -93,7 +93,7 @@ export function PolandMap({ basemapId, thematicLayerIds }: PolandMapProps) {
     }
 
     basemapLayerRef.current = nextLayer;
-  }, [basemapId]);
+  }, [activeBasemapId]);
 
   // Keep the OpenLayers thematic layers in sync with the checkbox selection.
   useEffect(() => {
@@ -103,14 +103,14 @@ export function PolandMap({ basemapId, thematicLayerIds }: PolandMapProps) {
 
     // Remove layers that are mounted in OpenLayers but no longer selected in the UI.
     for (const [layerId, layer] of thematicLayersRef.current) {
-      if (!thematicLayerIds.includes(layerId)) {
+      if (!activeThematicLayerIds.includes(layerId)) {
         map.removeLayer(layer);
         thematicLayersRef.current.delete(layerId);
       }
     }
 
     // Create and mount layers that are selected in the UI but not yet on the map.
-    for (const layerId of thematicLayerIds) {
+    for (const layerId of activeThematicLayerIds) {
       if (thematicLayersRef.current.has(layerId)) {
         continue;
       }
@@ -121,7 +121,7 @@ export function PolandMap({ basemapId, thematicLayerIds }: PolandMapProps) {
       map.addLayer(layer);
       thematicLayersRef.current.set(layerId, layer);
     }
-  }, [thematicLayerIds]);
+  }, [activeThematicLayerIds]);
 
   return (
     <div

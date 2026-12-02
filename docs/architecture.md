@@ -20,6 +20,7 @@ features are described separately in [map-portal-project.md](./map-portal-projec
 - shadcn/ui with the Mira preset, Mist base color, and no border radius
 - OpenLayers as the first map engine
 - proj4 for registering coordinate reference systems not built into OpenLayers
+- Zustand for map-specific React state shared by map UI and map components
 
 ## Architectural principles
 
@@ -157,8 +158,11 @@ its OpenLayers view.
 
 The Poland map directory contains:
 
-- `PolandMapWorkspace`, which owns page-level map state and composes the sidebar
+- `PolandMapWorkspace`, which scopes the Poland store and composes the sidebar
   with the map;
+- `PolandMapStoreProvider`, which creates and provides one store instance for
+  the mounted Poland workspace;
+- `poland-map-store.ts`, which defines the serializable map state and actions;
 - `PolandSidebar`, which configures shared sidebar components for this map;
 - `PolandMap`, which owns the OpenLayers instance and renders it into the DOM.
 
@@ -168,19 +172,24 @@ as `EPSG:4326` and transforms to the Poland map's `EPSG:2180` view projection.
 
 ## Poland map state and lifecycle
 
-The selected basemap ID and active thematic-layer IDs live in
-`PolandMapWorkspace` because both the sidebar and the map need them:
+The selected basemap ID and active thematic-layer IDs live in a Zustand store
+scoped by `PolandMapStoreProvider`, because both the sidebar and map consume
+them:
 
 ```text
 PolandMapWorkspace
-├── PolandSidebar
-│   ├── SingleLayerSelector
-│   └── MultiLayerSelector
-└── PolandMap
+└── PolandMapStoreProvider
+    └── MapWorkspace
+        ├── PolandSidebar
+        │   ├── SingleLayerSelector
+        │   └── MultiLayerSelector
+        └── PolandMap
 ```
 
-The value flows down through props, and selection changes flow up through the
-callback. A global state library is not needed for this local state.
+`PolandSidebar` and `PolandMap` subscribe only to the store slices they use. The
+provider creates a fresh store instance when the workspace mounts instead of
+using an application-wide singleton. OpenLayers instances and other mutable
+runtime objects remain in `PolandMap` refs and are not stored in Zustand.
 
 `PolandMap` uses refs because OpenLayers owns mutable objects outside the
 React render cycle:
