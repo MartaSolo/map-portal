@@ -1,8 +1,6 @@
-import type {
-  BasemapDefinition,
-  NoBasemapDefinition,
-  OsmBasemapDefinition,
-} from "./types";
+import type { BasemapDefinition, NoBasemapDefinition } from "./types";
+import { gugikOrthophotomapStandardWmts } from "./definitions/gugik-orthophotomap-standard-wmts";
+import { openStreetMapBasemap } from "./definitions/osm-standard";
 
 const noBasemap = {
   id: "none",
@@ -10,21 +8,10 @@ const noBasemap = {
   label: "None",
 } satisfies NoBasemapDefinition;
 
-const openStreetMapBasemap = {
-  id: "osm-standard",
-  kind: "osm",
-  label: "OpenStreetMap",
-  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  maxZoom: 19,
-  attribution: {
-    label: "© OpenStreetMap contributors",
-    url: "https://www.openstreetmap.org/copyright",
-  },
-} satisfies OsmBasemapDefinition;
-
 export const BASEMAPS = [
   noBasemap,
   openStreetMapBasemap,
+  gugikOrthophotomapStandardWmts,
 ] as const satisfies readonly BasemapDefinition[];
 
 export type BasemapId = (typeof BASEMAPS)[number]["id"];

@@ -5,6 +5,8 @@ import { defaults as defaultControls } from "ol/control/defaults.js";
 import BaseLayer from "ol/layer/Base.js";
 import "ol/ol.css";
 import { transformExtent } from "ol/proj.js";
+import type { Extent } from "ol/extent.js";
+import "~/map-engines/openlayers/projections/epsg-2180";
 
 import {
   type BasemapId,
@@ -12,10 +14,14 @@ import {
 } from "~/map-engines/openlayers/basemaps/basemaps";
 import { createBasemapLayer } from "~/map-engines/openlayers/basemaps/create-basemap-layer";
 
-const POLAND_EXTENT = transformExtent(
-  [14.12, 49, 24.15, 54.84],
+// Based on the WGS84BoundingBox advertised by the GUGiK
+// standard-resolution orthophotomap WMTS GetCapabilities.
+const POLAND_WGS84_EXTENT: Extent = [13.8, 48.8, 24.4, 55];
+
+const INITIAL_POLAND_EXTENT = transformExtent(
+  POLAND_WGS84_EXTENT,
   "EPSG:4326",
-  "EPSG:3857",
+  "EPSG:2180",
 );
 
 type PolandMapProps = {
@@ -34,7 +40,10 @@ export function PolandMap({ basemapId }: PolandMapProps) {
       return;
     }
 
-    const view = new View();
+    const view = new View({
+      projection: "EPSG:2180",
+    });
+
     const map = new OlMap({
       target: mapElementRef.current,
       view,
@@ -46,7 +55,7 @@ export function PolandMap({ basemapId }: PolandMapProps) {
     });
     mapRef.current = map;
 
-    view.fit(POLAND_EXTENT, {
+    view.fit(INITIAL_POLAND_EXTENT, {
       padding: [48, 48, 48, 48],
     });
 
