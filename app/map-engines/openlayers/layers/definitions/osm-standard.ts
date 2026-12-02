@@ -1,4 +1,4 @@
-import type { OsmBasemapDefinition } from "../types";
+import type { OsmLayerDefinition } from "../types";
 
 // Source: OpenStreetMap tile service and usage policy.
 // https://operations.osmfoundation.org/policies/tiles/
@@ -18,4 +18,4 @@ export const openStreetMapBasemap = {
     url: "https://wiki.openstreetmap.org/wiki/OpenStreetMap_Carto/Key",
     label: "Open OpenStreetMap map key",
   },
-} as const satisfies OsmBasemapDefinition;
+} as const satisfies OsmLayerDefinition;

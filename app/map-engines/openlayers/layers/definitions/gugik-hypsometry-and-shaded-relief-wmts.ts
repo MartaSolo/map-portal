@@ -1,4 +1,4 @@
-import type { WmtsBasemapDefinition } from "../types";
+import type { WmtsLayerDefinition } from "../types";
 
 // Source: GUGiK Hypsometry And Shaded Relief WMTS GetCapabilities.
 // https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WMTS/HypsometryAndShadedRelief?SERVICE=WMTS&REQUEST=GetCapabilities
@@ -60,4 +60,4 @@ export const gugikHypsometryAndShadedReliefWmts = {
     url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WMTS/HypsometryAndShadedRelief/legenda.png",
     alt: "Legend for GUGiK hypsometry and shaded relief",
   },
-} as const satisfies WmtsBasemapDefinition;
+} as const satisfies WmtsLayerDefinition;
