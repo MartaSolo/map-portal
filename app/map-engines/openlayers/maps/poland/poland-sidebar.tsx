@@ -35,16 +35,18 @@ export function PolandSidebar({
       engineHref="/openlayers"
       mapName="Poland"
     >
-      <SingleLayerSelector
-        groupLabel="Map settings"
-        label="Basemaps"
-        tooltip="Basemaps"
-        ariaLabel="Basemap"
-        options={BASEMAPS}
-        value={activeBasemapId}
-        onValueChange={onBasemapChange}
-      />
-      <MapLegend items={legendItems} />
+      <div className="mt-2 flex flex-col gap-2">
+        <SingleLayerSelector
+          groupLabel="Map settings"
+          label="Basemaps"
+          tooltip="Basemaps"
+          ariaLabel="Basemap"
+          options={BASEMAPS}
+          value={activeBasemapId}
+          onValueChange={onBasemapChange}
+        />
+        <MapLegend items={legendItems} />
+      </div>
     </MapSidebarShell>
   );
 }

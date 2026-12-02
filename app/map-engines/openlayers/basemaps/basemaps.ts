@@ -1,4 +1,5 @@
 import type { BasemapDefinition, NoBasemapDefinition } from "./types";
+import { gugikBdot10kBdooWmts } from "./definitions/gugik-bdot10k-bdoo-wmts";
 import { openStreetMapBasemap } from "./definitions/osm-standard";
 import { gugikOrthophotomapStandardWmts } from "./definitions/gugik-orthophotomap-standard-wmts";
 import { gugikHypsometryAndShadedReliefWmts } from "./definitions/gugik-hypsometry-and-shaded-relief-wmts";
@@ -14,6 +15,7 @@ export const BASEMAPS = [
   openStreetMapBasemap,
   gugikOrthophotomapStandardWmts,
   gugikHypsometryAndShadedReliefWmts,
+  gugikBdot10kBdooWmts,
 ] as const satisfies readonly BasemapDefinition[];
 
 export type BasemapId = (typeof BASEMAPS)[number]["id"];
