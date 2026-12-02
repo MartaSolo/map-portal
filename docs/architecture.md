@@ -172,9 +172,9 @@ as `EPSG:4326` and transforms to the Poland map's `EPSG:2180` view projection.
 
 ## Poland map state and lifecycle
 
-The selected basemap ID and active thematic-layer IDs live in a Zustand store
-scoped by `PolandMapStoreProvider`, because both the sidebar and map consume
-them:
+The selected basemap ID, active thematic-layer IDs, and current view zoom live
+in a Zustand store scoped by `PolandMapStoreProvider`. The sidebar and map
+subscribe only to the slices they consume:
 
 ```text
 PolandMapWorkspace
@@ -190,6 +190,12 @@ PolandMapWorkspace
 provider creates a fresh store instance when the workspace mounts instead of
 using an application-wide singleton. OpenLayers instances and other mutable
 runtime objects remain in `PolandMap` refs and are not stored in Zustand.
+
+`PolandMap` initializes `currentZoom` after fitting the initial Poland extent.
+It updates the value after a map `moveend` only when the zoom actually changed,
+so panning does not create redundant state updates. Scale-dependent layer
+limits and sidebar presentation remain definition- and UI-level concerns built
+on top of this shared zoom value.
 
 `PolandMap` uses refs because OpenLayers owns mutable objects outside the
 React render cycle:
