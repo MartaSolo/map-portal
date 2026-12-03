@@ -366,6 +366,26 @@ OpenLayers concept. Different maps may have different sidebar contents.
 
 Do not import types or runtime code from one engine into another engine.
 
+## Deployment
+
+The application is deployed to Vercel as a static SPA. React Router remains in
+SPA mode (`ssr: false`), and the existing `npm run build` command generates the
+publishable client in `build/client`.
+
+Root-level `vercel.json` is the deployment source of truth:
+
+- `buildCommand` runs `npm run build`;
+- `outputDirectory` publishes `build/client`;
+- a rewrite sends application routes to `/index.html`, allowing direct visits
+  and browser refreshes on paths such as `/openlayers/poland` while preserving
+  the requested URL for React Router.
+
+The Vercel React Router preset is not installed because its current peer
+dependencies target React Router 7, while this project uses React Router 8. The
+static configuration does not require that adapter. External map services are
+requested directly by the browser; Vercel does not proxy GUGiK or OpenStreetMap
+traffic.
+
 ## Naming conventions
 
 - `*Workspace`: composes the complete map area and owns state shared by map UI.
