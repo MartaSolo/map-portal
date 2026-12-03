@@ -1,5 +1,7 @@
 import type { MapLegendContent } from "~/components/map/map-legend/types";
 
+import type { WmsFeatureInfoConfig } from "./feature-info/types";
+
 export type LayerAttribution = {
   label: string;
   url: string;
@@ -53,6 +55,7 @@ export type WmsLayerDefinition = BaseLayerDefinition & {
   format: string;
   projection: string;
   transparent: boolean;
+  featureInfo?: WmsFeatureInfoConfig;
   attribution: LayerAttribution;
 };
 

@@ -7,6 +7,7 @@ import { transformExtent } from "ol/proj.js";
 import type { Extent } from "ol/extent.js";
 import "~/map-engines/openlayers/projections/epsg-2180";
 
+import { MapFeatureInfoPopup } from "~/components/map/map-feature-info-popup";
 import { getBasemapDefinition } from "~/map-engines/openlayers/layers/basemap-catalog";
 import {
   createLayer,
@@ -19,6 +20,8 @@ import {
 } from "~/map-engines/openlayers/layers/thematic-layer-catalog";
 
 import { usePolandMapStore } from "./poland-map-store-provider";
+import { useFeatureInfoOverlay } from "./feature-info/hooks/use-feature-info-overlay";
+import { usePolandMapFeatureInfo } from "./feature-info/hooks/use-poland-map-feature-info";
 
 // Based on the WGS84BoundingBox advertised by the GUGiK
 // standard-resolution orthophotomap WMTS GetCapabilities.
@@ -37,6 +40,19 @@ export function PolandMap() {
     (state) => state.activeThematicLayerIds,
   );
   const setCurrentZoom = usePolandMapStore((state) => state.setCurrentZoom);
+  const featureInfoStatus = usePolandMapStore(
+    (state) => state.featureInfoStatus,
+  );
+  const featureInfoItems = usePolandMapStore((state) => state.featureInfoItems);
+  const featureInfoError = usePolandMapStore((state) => state.featureInfoError);
+  const popupCoordinate = usePolandMapStore((state) => state.popupCoordinate);
+
+  const { popupElementRef, attachToMap: attachPopupOverlay } =
+    useFeatureInfoOverlay({
+      popupCoordinate,
+      contentVersion: featureInfoItems,
+      status: featureInfoStatus,
+    });
 
   // OpenLayers manages these mutable objects outside React's render cycle.
   const mapElementRef = useRef<HTMLDivElement>(null);
@@ -63,6 +79,7 @@ export function PolandMap() {
     });
 
     const thematicLayers = thematicLayersRef.current;
+    const detachPopupOverlay = attachPopupOverlay(map);
 
     mapRef.current = map;
 
@@ -100,11 +117,11 @@ export function PolandMap() {
       basemapLayerRef.current = null;
 
       // Dispose the remaining map controls, interactions, overlays, and target.
+      detachPopupOverlay();
       map.dispose();
       mapRef.current = null;
     };
-  }, [setCurrentZoom]);
-
+  }, [attachPopupOverlay, setCurrentZoom]);
   // Replace only the basemap layer when the selected basemap changes.
   useEffect(() => {
     const map = mapRef.current;
@@ -152,11 +169,29 @@ export function PolandMap() {
     }
   }, [activeThematicLayerIds]);
 
+  const { closeFeatureInfo } = usePolandMapFeatureInfo({
+    mapRef,
+    thematicLayersRef,
+    activeThematicLayerIds,
+  });
+
   return (
-    <div
-      ref={mapElementRef}
-      aria-label="Map of Poland"
-      className="map-portal-map min-h-0 flex-1 bg-muted/30"
-    />
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={mapElementRef}
+        aria-label="Map of Poland"
+        className="map-portal-map absolute inset-0 bg-muted/30"
+      />
+      <div ref={popupElementRef}>
+        {featureInfoStatus !== "idle" && (
+          <MapFeatureInfoPopup
+            status={featureInfoStatus}
+            items={featureInfoItems}
+            error={featureInfoError}
+            onClose={closeFeatureInfo}
+          />
+        )}
+      </div>
+    </div>
   );
 }
