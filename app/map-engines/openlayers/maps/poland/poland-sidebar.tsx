@@ -7,6 +7,7 @@ import {
   BASEMAPS,
   getBasemapDefinition,
 } from "~/map-engines/openlayers/layers/basemap-catalog";
+import { isLayerInScaleRange } from "~/map-engines/openlayers/layers/is-layer-in-scale-range";
 import { THEMATIC_LAYERS } from "~/map-engines/openlayers/layers/thematic-layer-catalog";
 
 import { usePolandMapStore } from "./poland-map-store-provider";
@@ -18,6 +19,8 @@ export function PolandSidebar() {
     (state) => state.activeThematicLayerIds,
   );
 
+  const currentZoom = usePolandMapStore((state) => state.currentZoom);
+
   const setActiveBasemapId = usePolandMapStore(
     (state) => state.setActiveBasemapId,
   );
@@ -27,6 +30,11 @@ export function PolandSidebar() {
   );
 
   const activeBasemap = getBasemapDefinition(activeBasemapId);
+  const thematicLayerOptions = THEMATIC_LAYERS.map((definition) => ({
+    id: definition.id,
+    label: definition.label,
+    isInScaleRange: isLayerInScaleRange(definition, currentZoom),
+  }));
 
   const legendItems: MapLegendItem[] = activeBasemap.legend
     ? [
@@ -59,7 +67,7 @@ export function PolandSidebar() {
           label="Administrative boundaries"
           tooltip="Administrative boundaries"
           ariaLabel="Administrative boundaries"
-          options={THEMATIC_LAYERS}
+          options={thematicLayerOptions}
           values={activeThematicLayerIds}
           onValuesChange={setActiveThematicLayerIds}
         />

@@ -1,6 +1,7 @@
 import { CollapsibleLayerGroup } from "~/components/map/layer-selector/collapsible-layer-group";
 import type { LayerSelectorBaseProps } from "~/components/map/layer-selector/types";
 import { Checkbox } from "~/components/ui/checkbox";
+import { cn } from "~/lib/utils";
 
 type MultiLayerSelectorProps<TLayerId extends string> =
   LayerSelectorBaseProps<TLayerId> & {
@@ -44,7 +45,13 @@ export function MultiLayerSelector<TLayerId extends string>({
                   );
                 }}
               />
-              <span>{option.label}</span>
+              <span
+                className={cn(
+                  option.isInScaleRange === false && "text-muted-foreground",
+                )}
+              >
+                {option.label}
+              </span>
             </label>
           );
         })}
