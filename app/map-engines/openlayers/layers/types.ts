@@ -8,6 +8,7 @@ export type LayerAttribution = {
 type BaseLayerDefinition = {
   id: string;
   label: string;
+  zIndex?: number;
   legend?: MapLegendContent;
   visibility?: {
     minZoom?: number;
@@ -43,6 +44,18 @@ export type WmtsLayerDefinition = BaseLayerDefinition & {
   attribution: LayerAttribution;
 };
 
+export type WmsLayerDefinition = BaseLayerDefinition & {
+  kind: "wms";
+  url: string;
+  version: "1.1.1" | "1.3.0";
+  layer: string;
+  style: string;
+  format: string;
+  projection: string;
+  transparent: boolean;
+  attribution: LayerAttribution;
+};
+
 export type OgcApiFeaturesLayerDefinition = BaseLayerDefinition & {
   kind: "ogc-api-features";
   serviceUrl: string;
@@ -63,6 +76,9 @@ export type OgcApiFeaturesLayerDefinition = BaseLayerDefinition & {
 };
 
 export type LayerDefinition =
-  OsmLayerDefinition | WmtsLayerDefinition | OgcApiFeaturesLayerDefinition;
+  | OsmLayerDefinition
+  | WmtsLayerDefinition
+  | WmsLayerDefinition
+  | OgcApiFeaturesLayerDefinition;
 
 export type BasemapDefinition = NoBasemapDefinition | LayerDefinition;

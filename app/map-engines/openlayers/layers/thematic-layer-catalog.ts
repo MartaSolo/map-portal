@@ -1,8 +1,16 @@
-import { gugikPrgVoivodeships } from "./definitions/gugik-prg-voivodeships";
+import {
+  gugikPrgCountiesWms,
+  gugikPrgMunicipalitiesWms,
+  gugikPrgStateBoundaryWms,
+  gugikPrgVoivodeshipsWms,
+} from "./definitions/gugik-prg-administrative-boundaries-wms";
 import type { LayerDefinition } from "./types";
 
 export const THEMATIC_LAYERS = [
-  gugikPrgVoivodeships,
+  gugikPrgStateBoundaryWms,
+  gugikPrgVoivodeshipsWms,
+  gugikPrgCountiesWms,
+  gugikPrgMunicipalitiesWms,
 ] as const satisfies readonly LayerDefinition[];
 
 export type ThematicLayerId = (typeof THEMATIC_LAYERS)[number]["id"];

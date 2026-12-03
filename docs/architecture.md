@@ -155,6 +155,13 @@ limits to the OpenLayers layer regardless of its source kind. Source-specific
 zoom settings, such as the maximum available OSM tile zoom, remain separate
 source options and do not represent layer visibility.
 
+Definitions can also declare a `zIndex`. Named rendering levels live in
+`layer-z-index.ts`, with reserved ranges for basemaps, administrative
+boundaries, general thematic layers, labels, and selection graphics. The state,
+voivodeship, county, and municipality boundaries have descending values within
+their administrative range. This makes their visual hierarchy independent of
+the order in which the user first enables them.
+
 `is-layer-in-scale-range.ts` mirrors the OpenLayers zoom boundary rules for UI
 state: the current zoom must be greater than `minZoom` and less than or equal to
 `maxZoom`. A `null` initial zoom is treated as in range to avoid a misleading
@@ -180,22 +187,29 @@ The Poland map directory contains:
 - `PolandSidebar`, which configures shared sidebar components for this map;
 - `PolandMap`, which owns the OpenLayers instance and renders it into the DOM.
 
-The first thematic layer uses the GUGiK PRG OGC API Features collection for
-voivodeship boundaries. The API returns GeoJSON in CRS84, which OpenLayers reads
-as `EPSG:4326` and transforms to the Poland map's `EPSG:2180` view projection.
+The official GUGiK PRG WMS provides four independently selectable image layers:
+the state boundary, voivodeships, counties, and municipalities. They use
+`ImageWMS` rather than tiled WMS so one source produces one image covering the
+current view. This avoids transferring and rendering the detailed administrative
+geometries in the browser. The WMS layers are queryable and can later support
+the planned feature popup through GetFeatureInfo.
 
 OGC API Features definitions store the service URL and collection ID separately
 instead of embedding a complete `items` request. The source factory under
 `layers/sources/` supports two explicit loading modes. `all` performs one
-collection request and is used for the 16 voivodeships. `bbox` transforms view
-extents to the data projection and is reserved for larger collections such as
-counties and municipalities. The loader follows `offset` pagination on the
+collection request and is suitable for small collections. `bbox` transforms
+view extents to the data projection and is intended for larger collections.
+The loader follows `offset` pagination on the
 verified production host and parses features into the current view projection.
 Feature IDs let `VectorSource` reject duplicates from overlapping extents.
 Multiple valid extent requests may finish concurrently. Failed extents are
 removed from the loaded-extent cache so OpenLayers can retry them. Requests are
 not aborted merely because a new extent starts: combining cancellation with
 retryable loaded extents previously created an abort-and-retry request loop.
+The OGC API Features types, layer factory branch, and loader are retained for a
+future, lighter vector collection; the administrative catalog does not currently
+use them because the detailed PRG boundary responses proved too slow for
+interactive navigation.
 
 ## Poland map state and lifecycle
 
@@ -240,7 +254,7 @@ It also uses three effects with separate responsibilities:
 2. The basemap effect reacts to `basemapId` and replaces only the basemap layer,
    preserving the current view and zoom.
 3. The thematic-layer effect synchronizes the selected checkbox IDs with the
-   OpenLayers vector layers without rebuilding the map or basemap. A thematic
+   OpenLayers layers without rebuilding the map or basemap. A thematic
    layer is created on first selection and then cached for the lifetime of the
    workspace; later checkbox changes use `setVisible()` so downloaded features
    are retained.
