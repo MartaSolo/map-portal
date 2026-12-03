@@ -185,7 +185,11 @@ The Poland map directory contains:
   the mounted Poland workspace;
 - `poland-map-store.ts`, which defines the serializable map state and actions;
 - `PolandSidebar`, which configures shared sidebar components for this map;
-- `PolandMap`, which owns the OpenLayers instance and renders it into the DOM.
+- `PolandMap`, which owns the OpenLayers instance and renders it into the DOM;
+- `feature-info/hooks/`, which connects map clicks and popup overlay lifecycle
+  to React without putting OpenLayers objects in the store;
+- `feature-info/get-wms-feature-info-groups.ts`, a pure grouping helper for
+  compatible active WMS layers.
 
 The official GUGiK PRG WMS provides four independently selectable image layers:
 the state boundary, voivodeships, counties, and municipalities. They use
@@ -193,6 +197,31 @@ the state boundary, voivodeships, counties, and municipalities. They use
 current view. This avoids transferring and rendering the detailed administrative
 geometries in the browser. The WMS layers are queryable and can later support
 the planned feature popup through GetFeatureInfo.
+
+PRG GetFeatureInfo returns `text/xml` rather than JSON. The provider-specific
+parser under `layers/feature-info/parsers/` converts that XML into shared,
+serializable `MapFeatureInfoItem` values. Each queryable WMS definition declares
+an info format and parser ID. A central dispatcher resolves the provider adapter,
+so request and popup code do not contain provider-specific parsing branches.
+Parsers extract provider field names and never expose XML DOM nodes to React
+state or UI components.
+
+The shared WMS feature-info request helper uses OpenLayers to construct the
+version- and projection-aware URL. It can query multiple compatible layers from
+one WMS service in a single request, accepts an `AbortSignal`, checks HTTP
+status, and delegates response normalization to the configured parser.
+
+`usePolandMapFeatureInfo` listens for OpenLayers `singleclick` events. It selects
+only active WMS definitions that support feature info and are inside their
+current zoom range. Compatible definitions from the same endpoint, version,
+format, and parser are grouped into one request. A new click aborts the previous
+request, and stale results cannot replace the latest selection.
+
+The feature-info popup is a React component with no OpenLayers dependency.
+`useFeatureInfoOverlay` owns the OpenLayers `Overlay`, attaches it to the map
+lifecycle, anchors its host element to the selected coordinate, provides
+auto-pan near map edges, and switches the popup above or below the point using
+the current map pixel and rendered popup height.
 
 OGC API Features definitions store the service URL and collection ID separately
 instead of embedding a complete `items` request. The source factory under
@@ -213,9 +242,12 @@ interactive navigation.
 
 ## Poland map state and lifecycle
 
-The selected basemap ID, active thematic-layer IDs, and current view zoom live
-in a Zustand store scoped by `PolandMapStoreProvider`. The sidebar and map
-subscribe only to the slices they consume:
+The selected basemap ID, active thematic-layer IDs, current view zoom, and
+serializable feature-info request state live in a Zustand store scoped by
+`PolandMapStoreProvider`. Feature-info state includes its lifecycle status,
+normalized items, an optional error message, and the popup coordinate. The
+OpenLayers overlay and request controller remain runtime objects outside the
+store. The sidebar and map subscribe only to the slices they consume:
 
 ```text
 PolandMapWorkspace

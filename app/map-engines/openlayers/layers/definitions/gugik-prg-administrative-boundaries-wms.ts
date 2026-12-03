@@ -36,6 +36,10 @@ function createAdministrativeBoundaryWmsDefinition(
     format: "image/png",
     projection: "EPSG:2180",
     transparent: true,
+    featureInfo: {
+      infoFormat: "text/xml",
+      parser: "gugik-prg-xml",
+    },
     visibility,
     attribution: ATTRIBUTION,
   };
