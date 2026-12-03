@@ -1,3 +1,5 @@
+import BaseLayer from "ol/layer/Base.js";
+import Layer from "ol/layer/Layer.js";
 import TileLayer from "ol/layer/Tile.js";
 import VectorLayer from "ol/layer/Vector.js";
 import OSM from "ol/source/OSM.js";
@@ -88,7 +90,10 @@ export type LayerInstance = ReturnType<typeof createLayer>;
  * The source is disposed explicitly because disposing an OpenLayers layer only
  * detaches the source; it does not dispose the source itself.
  */
-export function disposeLayerResources(layer: LayerInstance) {
-  layer.getSource()?.dispose();
+export function disposeLayerResources(layer: BaseLayer) {
+  if (layer instanceof Layer) {
+    layer.getSource()?.dispose();
+  }
+
   layer.dispose();
 }

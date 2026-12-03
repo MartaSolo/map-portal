@@ -87,15 +87,21 @@ export function PolandMap() {
 
     return () => {
       map.un("moveend", handleMoveEnd);
-      map.setTarget(undefined);
-      mapRef.current = null;
-      basemapLayerRef.current = null;
 
-      for (const layer of thematicLayers.values()) {
+      // Detach and dispose layer resources before disposing the map itself.
+      const layers = [...map.getLayers().getArray()];
+      map.getLayers().clear();
+
+      for (const layer of layers) {
         disposeLayerResources(layer);
       }
 
       thematicLayers.clear();
+      basemapLayerRef.current = null;
+
+      // Dispose the remaining map controls, interactions, overlays, and target.
+      map.dispose();
+      mapRef.current = null;
     };
   }, [setCurrentZoom]);
 
@@ -127,15 +133,6 @@ export function PolandMap() {
 
     if (!map) return;
 
-    // Remove layers that are mounted in OpenLayers but no longer selected in the UI.
-    for (const [layerId, layer] of thematicLayersRef.current) {
-      if (!activeThematicLayerIds.includes(layerId)) {
-        map.removeLayer(layer);
-        disposeLayerResources(layer);
-        thematicLayersRef.current.delete(layerId);
-      }
-    }
-
     // Create and mount layers that are selected in the UI but not yet on the map.
     for (const layerId of activeThematicLayerIds) {
       if (thematicLayersRef.current.has(layerId)) {
@@ -147,6 +144,11 @@ export function PolandMap() {
 
       map.addLayer(layer);
       thematicLayersRef.current.set(layerId, layer);
+    }
+
+    // Keep created layers cached and synchronize their rendered visibility.
+    for (const [layerId, layer] of thematicLayersRef.current) {
+      layer.setVisible(activeThematicLayerIds.includes(layerId));
     }
   }, [activeThematicLayerIds]);
 
