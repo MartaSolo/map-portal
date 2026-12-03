@@ -109,7 +109,9 @@ These components are engine-independent:
 - `SingleLayerSelector<TLayerId>` renders a radio group for mutually exclusive
   layers, such as basemaps.
 - `MultiLayerSelector<TLayerId>` renders checkboxes for independently enabled
-  thematic layers.
+  thematic layers. An option can report whether it is inside its current scale
+  range; the selector keeps its checkbox enabled and only mutes the label when
+  the layer is outside that range.
 
 The selectors are generic because each engine can define its own string IDs. The
 shared components do not import OpenLayers types. The single- and multi-select
@@ -152,6 +154,11 @@ Every real layer definition can optionally declare layer-level visibility as
 limits to the OpenLayers layer regardless of its source kind. Source-specific
 zoom settings, such as the maximum available OSM tile zoom, remain separate
 source options and do not represent layer visibility.
+
+`is-layer-in-scale-range.ts` mirrors the OpenLayers zoom boundary rules for UI
+state: the current zoom must be greater than `minZoom` and less than or equal to
+`maxZoom`. A `null` initial zoom is treated as in range to avoid a misleading
+muted state before the map view has been fitted.
 
 OpenStreetMap is configured as an OSM tile source. The GUGiK standard-resolution
 orthophotomap is configured as WMTS with its verified `EPSG:2180` matrix set,
