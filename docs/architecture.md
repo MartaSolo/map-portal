@@ -233,7 +233,16 @@ It also uses three effects with separate responsibilities:
 2. The basemap effect reacts to `basemapId` and replaces only the basemap layer,
    preserving the current view and zoom.
 3. The thematic-layer effect synchronizes the selected checkbox IDs with the
-   OpenLayers vector layers without rebuilding the map or basemap.
+   OpenLayers vector layers without rebuilding the map or basemap. A thematic
+   layer is created on first selection and then cached for the lifetime of the
+   workspace; later checkbox changes use `setVisible()` so downloaded features
+   are retained.
+
+When `PolandMap` unmounts, its lifecycle cleanup removes the view listener,
+clears the map layer collection, disposes every cached layer and source, calls
+`map.dispose()`, and clears the runtime refs. Temporary checkbox hiding must not
+dispose a layer; disposal is reserved for permanent replacement or workspace
+unmounting.
 
 Keep these responsibilities separate when adding more OpenLayers functionality.
 
