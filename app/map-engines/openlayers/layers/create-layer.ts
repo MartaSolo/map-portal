@@ -6,7 +6,7 @@ import VectorLayer from "ol/layer/Vector.js";
 import OSM from "ol/source/OSM.js";
 import ImageWMS from "ol/source/ImageWMS.js";
 import WMTS from "ol/source/WMTS.js";
-import { Stroke, Style } from "ol/style.js";
+import { Circle, Fill, Stroke, Style } from "ol/style.js";
 import WMTSTileGrid from "ol/tilegrid/WMTS.js";
 
 import type { LayerDefinition } from "./types";
@@ -80,13 +80,40 @@ export function createLayer(definition: LayerDefinition) {
           ),
         }),
       });
-    case "ogc-api-features":
+    case "ogc-api-features": {
+      let style: Style;
+
+      switch (definition.style.geometryType) {
+        case "point":
+          style = new Style({
+            image: new Circle({
+              radius: definition.style.radius,
+              fill: new Fill({ color: definition.style.fillColor }),
+              stroke: new Stroke({
+                color: definition.style.strokeColor,
+                width: definition.style.strokeWidth,
+              }),
+            }),
+          });
+          break;
+        case "line":
+          style = new Style({
+            stroke: new Stroke({
+              color: definition.style.strokeColor,
+              width: definition.style.strokeWidth,
+            }),
+          });
+          break;
+      }
+
       return new VectorLayer({
         ...visibilityOptions,
         source: createOgcApiFeaturesSource({
           serviceUrl: definition.serviceUrl,
           collectionId: definition.collectionId,
           pageSize: definition.pageSize,
+          pagination: definition.pagination,
+          filter: definition.filter,
           loadingMode: definition.loadingMode,
           dataProjection: definition.dataProjection,
           attributions: createAttribution(
@@ -94,13 +121,9 @@ export function createLayer(definition: LayerDefinition) {
             definition.attribution.url,
           ),
         }),
-        style: new Style({
-          stroke: new Stroke({
-            color: definition.style.strokeColor,
-            width: definition.style.strokeWidth,
-          }),
-        }),
+        style,
       });
+    }
   }
 }
 

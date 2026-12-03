@@ -8,6 +8,13 @@ export type MapLegendContent =
       kind: "link";
       url: string;
       label: string;
+    }
+  | {
+      kind: "symbols";
+      items: readonly {
+        label: string;
+        color: string;
+      }[];
     };
 
 export type MapLegendItem = {

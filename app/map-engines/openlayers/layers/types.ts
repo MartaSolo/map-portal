@@ -64,6 +64,13 @@ export type OgcApiFeaturesLayerDefinition = BaseLayerDefinition & {
   serviceUrl: string;
   collectionId: string;
   pageSize: number;
+  pagination: {
+    parameter: "offset" | "startIndex";
+  };
+  filter?: {
+    expression: string;
+    language: "cql2-text";
+  };
   /**
    * `all` loads the collection once without a spatial filter.
    * `bbox` loads features intersecting the current map extent and may issue
@@ -72,10 +79,19 @@ export type OgcApiFeaturesLayerDefinition = BaseLayerDefinition & {
   loadingMode: "all" | "bbox";
   dataProjection: string;
   attribution: LayerAttribution;
-  style: {
-    strokeColor: string;
-    strokeWidth: number;
-  };
+  style:
+    | {
+        geometryType: "line";
+        strokeColor: string;
+        strokeWidth: number;
+      }
+    | {
+        geometryType: "point";
+        radius: number;
+        fillColor: string;
+        strokeColor: string;
+        strokeWidth: number;
+      };
 };
 
 export type LayerDefinition =

@@ -12,6 +12,13 @@ type OgcApiFeaturesSourceOptions = {
   serviceUrl: string;
   collectionId: string;
   pageSize: number;
+  pagination: {
+    parameter: "offset" | "startIndex";
+  };
+  filter?: {
+    expression: string;
+    language: "cql2-text";
+  };
   loadingMode: "all" | "bbox";
   dataProjection: string;
   attributions: string;
@@ -44,7 +51,7 @@ function isFeatureCollectionResponse(
 function createItemsUrl(
   options: OgcApiFeaturesSourceOptions,
   bbox: Extent | undefined,
-  offset: number,
+  pageStart: number,
 ) {
   const serviceUrl = options.serviceUrl.replace(/\/$/, "");
   const url = new URL(
@@ -57,8 +64,13 @@ function createItemsUrl(
     url.searchParams.set("bbox", bbox.join(","));
   }
 
+  if (options.filter) {
+    url.searchParams.set("filter", options.filter.expression);
+    url.searchParams.set("filter-lang", options.filter.language);
+  }
+
   url.searchParams.set("limit", String(options.pageSize));
-  url.searchParams.set("offset", String(offset));
+  url.searchParams.set(options.pagination.parameter, String(pageStart));
 
   return url;
 }
@@ -75,10 +87,12 @@ async function fetchFeaturePages(
       ? transformExtent(extent, featureProjection, options.dataProjection)
       : undefined;
   const features = [];
-  let offset = 0;
+  let pageStart = 0;
 
   while (true) {
-    const response = await fetch(createItemsUrl(options, requestBbox, offset));
+    const response = await fetch(
+      createItemsUrl(options, requestBbox, pageStart),
+    );
 
     if (!response.ok) {
       throw new Error(
@@ -101,12 +115,12 @@ async function fetchFeaturePages(
 
     if (
       data.numberReturned === 0 ||
-      offset + data.numberReturned >= data.numberMatched
+      pageStart + data.numberReturned >= data.numberMatched
     ) {
       return features;
     }
 
-    offset += data.numberReturned;
+    pageStart += data.numberReturned;
   }
 }
 

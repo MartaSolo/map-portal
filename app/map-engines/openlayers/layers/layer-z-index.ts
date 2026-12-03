@@ -10,7 +10,10 @@ export const LAYER_Z_INDEX = {
     voivodeships: 130,
     stateBoundary: 140,
   },
-  thematic: 200,
+  thematic: {
+    default: 200,
+    peaks: 210,
+  },
   labels: 300,
   selection: 400,
 } as const;

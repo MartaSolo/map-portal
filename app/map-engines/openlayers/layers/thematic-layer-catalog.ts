@@ -4,13 +4,21 @@ import {
   gugikPrgStateBoundaryWms,
   gugikPrgVoivodeshipsWms,
 } from "./definitions/gugik-prg-administrative-boundaries-wms";
+import { GUGIK_TOPOGRAPHIC_PEAK_LAYERS } from "./definitions/gugik-topographic-peaks";
 import type { LayerDefinition } from "./types";
 
-export const THEMATIC_LAYERS = [
+export const ADMINISTRATIVE_BOUNDARY_LAYERS = [
   gugikPrgStateBoundaryWms,
   gugikPrgVoivodeshipsWms,
   gugikPrgCountiesWms,
   gugikPrgMunicipalitiesWms,
+] as const satisfies readonly LayerDefinition[];
+
+export const PEAK_LAYERS = GUGIK_TOPOGRAPHIC_PEAK_LAYERS;
+
+export const THEMATIC_LAYERS = [
+  ...ADMINISTRATIVE_BOUNDARY_LAYERS,
+  ...PEAK_LAYERS,
 ] as const satisfies readonly LayerDefinition[];
 
 export type ThematicLayerId = (typeof THEMATIC_LAYERS)[number]["id"];
