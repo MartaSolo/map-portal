@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type OlMap from "ol/Map.js";
 
 import type { LayerInstance } from "~/map-engines/openlayers/layers/create-layer";
@@ -30,16 +30,31 @@ export function usePolandMapFeatureInfo({
     (state) => state.setFeatureInfoError,
   );
   const clearFeatureInfo = usePolandMapStore((state) => state.clearFeatureInfo);
+  const activeRequestControllerRef = useRef<AbortController>(null);
+  const previousActiveLayerIdsRef = useRef(activeThematicLayerIds);
+
+  const closeFeatureInfo = useCallback(() => {
+    activeRequestControllerRef.current?.abort();
+    activeRequestControllerRef.current = null;
+    clearFeatureInfo();
+  }, [clearFeatureInfo]);
+
+  // Results become stale whenever the set of queried layers changes.
+  useEffect(() => {
+    if (previousActiveLayerIdsRef.current === activeThematicLayerIds) return;
+
+    previousActiveLayerIdsRef.current = activeThematicLayerIds;
+    closeFeatureInfo();
+  }, [activeThematicLayerIds, closeFeatureInfo]);
 
   useEffect(() => {
     const map = mapRef.current;
 
     if (!map) return;
 
-    let activeRequestController: AbortController | null = null;
-
     const handleSingleClick = async (event: { coordinate: number[] }) => {
-      activeRequestController?.abort();
+      activeRequestControllerRef.current?.abort();
+      activeRequestControllerRef.current = null;
 
       const view = map.getView();
       const resolution = view.getResolution();
@@ -62,7 +77,7 @@ export function usePolandMapFeatureInfo({
         event.coordinate[1],
       ];
       const requestController = new AbortController();
-      activeRequestController = requestController;
+      activeRequestControllerRef.current = requestController;
       startFeatureInfoRequest(coordinate);
 
       try {
@@ -78,10 +93,15 @@ export function usePolandMapFeatureInfo({
           ),
         );
 
-        if (activeRequestController !== requestController) return;
+        if (activeRequestControllerRef.current !== requestController) return;
 
+        activeRequestControllerRef.current = null;
         setFeatureInfoItems(groupedItems.flat());
       } catch (error) {
+        if (activeRequestControllerRef.current === requestController) {
+          activeRequestControllerRef.current = null;
+        }
+
         if (requestController.signal.aborted) return;
 
         setFeatureInfoError(
@@ -95,7 +115,8 @@ export function usePolandMapFeatureInfo({
     map.on("singleclick", handleSingleClick);
 
     return () => {
-      activeRequestController?.abort();
+      activeRequestControllerRef.current?.abort();
+      activeRequestControllerRef.current = null;
       map.un("singleclick", handleSingleClick);
     };
   }, [
@@ -107,4 +128,6 @@ export function usePolandMapFeatureInfo({
     startFeatureInfoRequest,
     thematicLayersRef,
   ]);
+
+  return { closeFeatureInfo };
 }

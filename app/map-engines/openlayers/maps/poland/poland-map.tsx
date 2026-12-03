@@ -40,8 +40,6 @@ export function PolandMap() {
     (state) => state.activeThematicLayerIds,
   );
   const setCurrentZoom = usePolandMapStore((state) => state.setCurrentZoom);
-
-  const clearFeatureInfo = usePolandMapStore((state) => state.clearFeatureInfo);
   const featureInfoStatus = usePolandMapStore(
     (state) => state.featureInfoStatus,
   );
@@ -171,7 +169,7 @@ export function PolandMap() {
     }
   }, [activeThematicLayerIds]);
 
-  usePolandMapFeatureInfo({
+  const { closeFeatureInfo } = usePolandMapFeatureInfo({
     mapRef,
     thematicLayersRef,
     activeThematicLayerIds,
@@ -190,7 +188,7 @@ export function PolandMap() {
             status={featureInfoStatus}
             items={featureInfoItems}
             error={featureInfoError}
-            onClose={clearFeatureInfo}
+            onClose={closeFeatureInfo}
           />
         )}
       </div>

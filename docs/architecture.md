@@ -215,7 +215,9 @@ status, and delegates response normalization to the configured parser.
 only active WMS definitions that support feature info and are inside their
 current zoom range. Compatible definitions from the same endpoint, version,
 format, and parser are grouped into one request. A new click aborts the previous
-request, and stale results cannot replace the latest selection.
+request, and stale results cannot replace the latest selection. Closing the
+popup aborts an in-flight request, while changing the active thematic-layer set
+clears results that no longer describe the current map state.
 
 The feature-info popup is a React component with no OpenLayers dependency.
 `useFeatureInfoOverlay` owns the OpenLayers `Overlay`, attaches it to the map
