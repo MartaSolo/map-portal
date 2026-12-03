@@ -101,10 +101,10 @@ These components are engine-independent:
 
 - `MapWorkspace` builds the collapsible sidebar and map content layout.
 - `MapSidebarShell` supplies shared portal and engine navigation.
-- `MapLegend` renders one expandable panel containing image or external-link
-  entries for all active layers without depending on a mapping engine. Basemap
-  and thematic-layer state is translated into shared `MapLegendItem` objects by
-  the configured map sidebar.
+- `MapLegend` renders one expandable panel containing image, external-link, or
+  symbol entries for all active layers without depending on a mapping engine.
+  Basemap and thematic-layer state is translated into shared `MapLegendItem`
+  objects by the configured map sidebar.
 - `CollapsibleLayerGroup` provides the shared expandable section shell.
 - `SingleLayerSelector<TLayerId>` renders a radio group for mutually exclusive
   layers, such as basemaps.
@@ -195,8 +195,15 @@ The official GUGiK PRG WMS provides four independently selectable image layers:
 the state boundary, voivodeships, counties, and municipalities. They use
 `ImageWMS` rather than tiled WMS so one source produces one image covering the
 current view. This avoids transferring and rendering the detailed administrative
-geometries in the browser. The WMS layers are queryable and can later support
-the planned feature popup through GetFeatureInfo.
+geometries in the browser. The WMS layers are queryable and support the feature
+popup through GetFeatureInfo.
+
+The GUGiK topographic-peaks OGC API Features collection is exposed as five
+independent elevation bands from 1,000 metres upward. CQL2 filters keep every
+band below the service's 100-feature page limit, while circle styles and symbol
+legends communicate elevation. The unfiltered sub-1,000-metre group is omitted
+because it contains most of the collection and would add little value at the
+country scale.
 
 PRG GetFeatureInfo returns `text/xml` rather than JSON. The provider-specific
 parser under `layers/feature-info/parsers/` converts that XML into shared,
@@ -230,17 +237,19 @@ instead of embedding a complete `items` request. The source factory under
 `layers/sources/` supports two explicit loading modes. `all` performs one
 collection request and is suitable for small collections. `bbox` transforms
 view extents to the data projection and is intended for larger collections.
-The loader follows `offset` pagination on the
-verified production host and parses features into the current view projection.
+Definitions select the verified pagination parameter (`offset` or
+`startIndex`) and can provide a typed CQL2 filter. The loader builds requests on
+the configured production host and parses features into the current view
+projection.
 Feature IDs let `VectorSource` reject duplicates from overlapping extents.
 Multiple valid extent requests may finish concurrently. Failed extents are
 removed from the loaded-extent cache so OpenLayers can retry them. Requests are
 not aborted merely because a new extent starts: combining cancellation with
 retryable loaded extents previously created an abort-and-retry request loop.
-The OGC API Features types, layer factory branch, and loader are retained for a
-future, lighter vector collection; the administrative catalog does not currently
-use them because the detailed PRG boundary responses proved too slow for
-interactive navigation.
+The administrative catalog does not use OGC API Features because the detailed
+PRG boundary responses proved too slow for interactive navigation. The lighter
+topographic-peaks collection demonstrates the same loader with filtered point
+features.
 
 ## Poland map state and lifecycle
 

@@ -62,7 +62,7 @@ export function MapLegend({ items }: MapLegendProps) {
                       className="h-auto max-w-none"
                     />
                   </div>
-                ) : (
+                ) : item.content.kind === "link" ? (
                   <a
                     href={item.content.url}
                     target="_blank"
@@ -72,6 +72,22 @@ export function MapLegend({ items }: MapLegendProps) {
                     {item.content.label}
                     <ExternalLinkIcon className="size-3" />
                   </a>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {item.content.items.map((symbol) => (
+                      <li
+                        key={symbol.label}
+                        className="flex items-center gap-2 text-xs"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="size-3 shrink-0 rounded-full border border-black/40"
+                          style={{ backgroundColor: symbol.color }}
+                        />
+                        <span>{symbol.label}</span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
             ))}
