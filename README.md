@@ -1,92 +1,77 @@
-# Welcome to React Router!
+# Map Portal
 
-## Project documentation
+An interactive web mapping application for exploring spatial data from public
+OGC services. The currently available module is an OpenLayers map focused on
+Poland, its national geospatial services, and the `EPSG:2180` coordinate
+reference system.
 
-- [Product scope and roadmap](docs/map-portal-project.md)
-- [Application architecture](docs/architecture.md)
+The project is under active development. Additional datasets, map tools, and
+independent map modules are planned.
 
-A modern, production-ready template for building full-stack React applications using React Router.
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+**[View the live application](https://map-portal-kappa.vercel.app/)**
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- OpenLayers map using the Polish `EPSG:2180` coordinate reference system
+- selectable OpenStreetMap and GUGiK WMTS basemaps
+- GUGiK PRG administrative boundaries provided through WMS
+- scale-dependent visibility for counties and municipalities
+- filtered OGC API Features layers presenting peaks by elevation
+- WMS GetFeatureInfo popup for overlapping administrative units
+- layer legends, attribution, loading states, and responsive sidebar layout
+- map-specific state managed by a scoped Zustand store
 
-## Getting Started
+## Technology
 
-### Installation
+- React 19 and TypeScript
+- React Router 8 in SPA mode
+- OpenLayers 10
+- Zustand
+- Tailwind CSS 4 and shadcn/ui
+- proj4
+- Vite
 
-Install the dependencies:
+## Data sources
+
+The application integrates public services from:
+
+- [Główny Urząd Geodezji i Kartografii](https://www.geoportal.gov.pl/)
+- [OpenStreetMap](https://www.openstreetmap.org/)
+
+Individual layer definitions link to the service metadata or capabilities used
+to verify their configuration.
+
+## Local development
+
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### Development
-
-Start the development server with HMR:
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+The application will be available at `http://localhost:5173`.
 
-## Building for Production
-
-Create a production build:
+## Verification
 
 ```bash
+npm run format:check
+npm run lint
+npm run typecheck
 npm run build
 ```
 
 ## Deployment
 
-### Docker Deployment
+The application is deployed to Vercel as a static SPA. The production build is
+generated in `build/client`, and `vercel.json` provides the fallback required
+for direct navigation to React Router paths.
 
-To build and run using Docker:
+## Documentation
 
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+- [Application architecture](docs/architecture.md)
