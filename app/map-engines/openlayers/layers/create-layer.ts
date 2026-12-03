@@ -1,8 +1,10 @@
 import BaseLayer from "ol/layer/Base.js";
+import ImageLayer from "ol/layer/Image.js";
 import Layer from "ol/layer/Layer.js";
 import TileLayer from "ol/layer/Tile.js";
 import VectorLayer from "ol/layer/Vector.js";
 import OSM from "ol/source/OSM.js";
+import ImageWMS from "ol/source/ImageWMS.js";
 import WMTS from "ol/source/WMTS.js";
 import { Stroke, Style } from "ol/style.js";
 import WMTSTileGrid from "ol/tilegrid/WMTS.js";
@@ -18,6 +20,7 @@ export function createLayer(definition: LayerDefinition) {
   const visibilityOptions = {
     minZoom: definition.visibility?.minZoom,
     maxZoom: definition.visibility?.maxZoom,
+    zIndex: definition.zIndex,
   };
 
   switch (definition.kind) {
@@ -56,6 +59,25 @@ export function createLayer(definition: LayerDefinition) {
             resolutions: [...definition.resolutions],
             sizes: definition.sizes.map((size) => [...size]),
           }),
+        }),
+      });
+    case "wms":
+      return new ImageLayer({
+        ...visibilityOptions,
+        source: new ImageWMS({
+          url: definition.url,
+          projection: definition.projection,
+          params: {
+            VERSION: definition.version,
+            LAYERS: definition.layer,
+            STYLES: definition.style,
+            FORMAT: definition.format,
+            TRANSPARENT: definition.transparent,
+          },
+          attributions: createAttribution(
+            definition.attribution.label,
+            definition.attribution.url,
+          ),
         }),
       });
     case "ogc-api-features":
